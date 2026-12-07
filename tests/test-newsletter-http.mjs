@@ -87,7 +87,7 @@ function fixture(overrides = {}) {
 const signup = {
   email: "Person@Example.com",
   consent: true,
-  consent_version: "2026-10-28-v4",
+  consent_version: "2026-12-07-v5",
 };
 test("configured n8n key authenticates independently of the injected runtime JWT", async () => {
   const f = fixture({ NEWSLETTER_INTERNAL_KEY: "n8n-service-key" });
@@ -136,14 +136,53 @@ test("cross-origin requests cannot send confirmation emails", async () => {
   );
   assert.equal(f.calls.length, 0);
 });
-test("consent is explicit and must use current wording version", async () => {
+test("consent is explicit and must use an accepted wording version", async () => {
   const f = fixture();
   for (const body of [
     { ...signup, consent: false },
     { ...signup, consent: "true" },
     { ...signup, consent_version: "old" },
+    { ...signup, consent_version: "2026-09-29-v2" },
+    { ...signup, consent_version: "2026-10-28-v3" },
+    { ...signup, consent_version: undefined },
+    { ...signup, consent_version: "toString" },
+    { ...signup, consent_version: "__proto__" },
+    { ...signup, consent_version: ["2026-12-07-v5"] },
   ])
     assert.equal((await f.request("subscribe", body)).status, 400);
+  assert.equal(f.calls.length, 0);
+});
+test("current and still-cached consent versions are accepted and recorded as sent", async () => {
+  for (const [version, wording] of [
+    [
+      "2026-12-07-v5",
+      "Send me the Blau Tech newsletter. I can unsubscribe at any time. See our Privacy Policy.",
+    ],
+    // Temporary: pages cached before v5 still send v4.
+    ["2026-10-28-v4", "Send me the Blau Tech newsletter. See our Privacy Policy."],
+  ]) {
+    const f = fixture();
+    const result = await f.request("subscribe", { ...signup, consent_version: version });
+    assert.equal(result.status, 202);
+    const saved = f.calls.find((c) => c.name === "newsletter_request_subscription");
+    assert.equal(saved.data.p_version, version);
+    const { body } = f.calls.find((c) => c.provider === "emails").options;
+    assert(body.text.includes(`You are confirming: "${wording}"`));
+    assert(body.html.includes(`You are confirming: “${wording}”`));
+  }
+});
+test("a honeypot probe shows whether a version is accepted without storing or sending", async () => {
+  const f = fixture();
+  const probe = { ...signup, website: "x" };
+  assert.equal((await f.request("subscribe", probe)).status, 202);
+  assert.equal(
+    (await f.request("subscribe", { ...probe, consent_version: "2026-10-28-v4" })).status,
+    202,
+  );
+  assert.equal(
+    (await f.request("subscribe", { ...probe, consent_version: "2026-09-29-v2" })).status,
+    400,
+  );
   assert.equal(f.calls.length, 0);
 });
 test("rate-limited signup returns the same response without sending", async () => {

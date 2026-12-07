@@ -1,6 +1,15 @@
-export const CONSENT_VERSION = "2026-10-28-v4";
+// The website's current wording; src/lib/newsletter.js must match it.
+export const CONSENT_VERSION = "2026-12-07-v5";
 export const CONSENT_TEXT =
-  "Send me the Blau Tech newsletter. See our Privacy Policy.";
+  "Send me the Blau Tech newsletter. I can unsubscribe at any time. See our Privacy Policy.";
+// Every wording signup accepts, by version. A signup records the version it sent,
+// and its confirmation email quotes that version's wording.
+export const ACCEPTED_CONSENT = new Map([
+  [CONSENT_VERSION, CONSENT_TEXT],
+  // Temporary: pages cached before v5 still send v4. Remove this entry once the
+  // website has run v5 for a few weeks.
+  ["2026-10-28-v4", "Send me the Blau Tech newsletter. See our Privacy Policy."],
+]);
 export const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -83,7 +92,12 @@ export function campaignHtml(html, address) {
   );
 }
 
-export function confirmationEmail({ site, token, address }) {
+export function confirmationEmail({
+  site,
+  token,
+  address,
+  consentText = CONSENT_TEXT,
+}) {
   const link = `${site}/newsletter#token=${token}`;
   const footer = address?.trim() ? `BlauTech · ${address.trim()}` : "BlauTech";
   const html = `<!doctype html><html><body style="margin:0;background:#edf1f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#0b0f19">
@@ -94,7 +108,7 @@ export function confirmationEmail({ site, token, address }) {
 <h1 style="margin:14px 0 0;font-size:26px;line-height:1.15;font-weight:600">Confirm your subscription</h1>
 <p style="margin:16px 0 0;font-size:15px;line-height:1.6;color:#626770">Tap the button below to start receiving a weekly selection of events, hackathons and programs from Berlin, Munich and beyond.</p>
 <p style="margin:28px 0 0"><a href="${esc(link)}" style="display:inline-block;background:#0b0f19;color:#ffffff;text-decoration:none;font-size:15px;font-weight:600;padding:14px 24px;border-radius:9999px">Confirm subscription</a></p>
-<p style="margin:28px 0 0;font-size:13px;line-height:1.6;color:#626770">You are confirming: “${esc(CONSENT_TEXT)}”</p>
+<p style="margin:28px 0 0;font-size:13px;line-height:1.6;color:#626770">You are confirming: “${esc(consentText)}”</p>
 <p style="margin:12px 0 0;font-size:13px;line-height:1.6;color:#626770">This link expires in 24 hours. If you did not request this, ignore this email and you will not be subscribed.</p>
 </td></tr></table>
 <p style="margin:20px 0 0;font-size:12px;line-height:1.5;color:#626770">${esc(footer)} · <a href="${esc(site)}/privacy" style="color:#626770">Privacy</a></p>
@@ -102,7 +116,7 @@ export function confirmationEmail({ site, token, address }) {
   const text = [
     "Confirm your newsletter subscription",
     "",
-    `You are confirming: "${CONSENT_TEXT}"`,
+    `You are confirming: "${consentText}"`,
     "",
     `Confirm here: ${link}`,
     "",

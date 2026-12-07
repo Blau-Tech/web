@@ -1,5 +1,5 @@
 import {
-  CONSENT_VERSION,
+  ACCEPTED_CONSENT,
   UUID,
   normalizeEmail,
   confirmationEmail,
@@ -289,7 +289,9 @@ export function createHandler({ env, db, provider, config, verifyWebhook }) {
         return response({ status: current.status }, 200, allowedOrigin);
       }
       const email = normalizeEmail(body.email);
-      if (body.consent !== true || body.consent_version !== CONSENT_VERSION)
+      // A Map lookup, so only an exact accepted version string can match.
+      const consentText = ACCEPTED_CONSENT.get(body.consent_version);
+      if (body.consent !== true || !consentText)
         return response(
           { error: "explicit_consent_required" },
           400,
@@ -327,7 +329,8 @@ export function createHandler({ env, db, provider, config, verifyWebhook }) {
       const s = await db.rpc("newsletter_request_subscription", {
         p_email: email,
         p_hash: await hash(token),
-        p_version: CONSENT_VERSION,
+        // The version this person was shown (checked above), not just the newest one.
+        p_version: body.consent_version,
       });
       if (s?.id) {
         try {
@@ -338,7 +341,12 @@ export function createHandler({ env, db, provider, config, verifyWebhook }) {
               from: config.from,
               to: [email],
               ...(config.replyTo ? { reply_to: config.replyTo } : {}),
-              ...confirmationEmail({ site, token, address: config.address }),
+              ...confirmationEmail({
+                site,
+                token,
+                address: config.address,
+                consentText,
+              }),
             },
           });
         } catch {

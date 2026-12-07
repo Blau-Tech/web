@@ -8,6 +8,7 @@ import {
   validateCampaign,
   normalizeEmail,
   campaignHtml,
+  ACCEPTED_CONSENT,
   CONSENT_TEXT,
   CONSENT_VERSION,
 } from "../supabase/functions/newsletter/campaign.mjs";
@@ -187,6 +188,11 @@ test("client and server consent match; signup is opt-in and default-disabled", (
   );
   assert(client.includes(CONSENT_TEXT));
   assert(client.includes(CONSENT_VERSION));
+  assert.equal(ACCEPTED_CONSENT.get(CONSENT_VERSION), CONSENT_TEXT);
+  // GDPR Art. 7(3): people must learn they can withdraw before they consent.
+  assert.match(CONSENT_TEXT, /unsubscribe at any time/);
+  // The modal turns the closing "Privacy Policy." into a link.
+  assert.match(CONSENT_TEXT, /See our Privacy Policy\.$/);
   assert.match(client, /const \[consent, setConsent\] = useState\(false\)/);
   const ui = readFileSync(
     new URL("../src/components/newsletter/NewsletterModal.jsx", import.meta.url),
@@ -202,6 +208,15 @@ test("client and server consent match; signup is opt-in and default-disabled", (
   // The footer only hands the address to the modal, which collects consent; never an email-in-URL GET.
   assert.match(footer, /openNewsletter\(email\)/);
   assert.doesNotMatch(footer, /method="get"/i);
+});
+test("the consent sentence wraps inside the popup instead of being cut off", () => {
+  const css = readFileSync(
+    new URL("../src/styles/newsletter.css", import.meta.url),
+    "utf8",
+  );
+  const rule = css.match(/\.newsletter-popup__consent \{[^}]*\}/);
+  assert(rule, "consent label rule not found");
+  assert.doesNotMatch(rule[0], /white-space:\s*nowrap/);
 });
 test("the website no longer depends on Beehiiv and keeps newsletter links in-site", async () => {
   const { readdirSync } = await import("node:fs");
