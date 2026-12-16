@@ -46,7 +46,7 @@ assert.equal(
 assert.equal(CITY_CONFIG.BERLIN.enabledSections.includes('clubs'), false);
 assert.equal(CITY_CONFIG.AMSTERDAM.enabledSections.includes('programs'), true);
 assert.equal(CITY_CONFIG.MUNICH.whatsappUrl, 'https://chat.whatsapp.com/DC8WPpK3MA4EC1FyzXqIxt');
-assert.equal(CITY_CONFIG.BERLIN.whatsappUrl, 'https://chat.whatsapp.com/JtFNO5XxopgLiUY82YEkwx?mode=gi_t');
+assert.equal(CITY_CONFIG.BERLIN.whatsappUrl, 'https://chat.whatsapp.com/DC8WPpK3MA4EC1FyzXqIxt');
 assert.equal(CITY_CONFIG.MADRID.whatsappUrl, 'https://chat.whatsapp.com/BTqaVMiKYmgLf2jgml2GiT');
 assert.equal(CITY_CONFIG.AMSTERDAM.whatsappUrl, null);
 assert.equal(CENTRAL_LINKEDIN_URL, 'https://www.linkedin.com/company/blau-tech/');

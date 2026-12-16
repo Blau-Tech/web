@@ -77,7 +77,7 @@ export const CITY_CONFIG = Object.freeze({
     slug: 'berlin',
     name: 'Berlin',
     memberEnabled: true,
-    whatsappUrl: 'https://chat.whatsapp.com/JtFNO5XxopgLiUY82YEkwx?mode=gi_t',
+    whatsappUrl: 'https://chat.whatsapp.com/DC8WPpK3MA4EC1FyzXqIxt',
     enabledSections: Object.freeze(['events', 'hackathons']),
     heroWords: ['tech', 'business', 'entrepreneurship', 'robotics', 'AI', 'everything'],
     communityAlertDensity: 'compact',
