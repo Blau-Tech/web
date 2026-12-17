@@ -152,14 +152,12 @@ test("consent is explicit and must use an accepted wording version", async () =>
     assert.equal((await f.request("subscribe", body)).status, 400);
   assert.equal(f.calls.length, 0);
 });
-test("current and still-cached consent versions are accepted and recorded as sent", async () => {
+test("the current consent version is accepted and recorded as sent", async () => {
   for (const [version, wording] of [
     [
       "2026-12-07-v5",
       "Send me the Blau Tech newsletter. I can unsubscribe at any time. See our Privacy Policy.",
     ],
-    // Temporary: pages cached before v5 still send v4.
-    ["2026-10-28-v4", "Send me the Blau Tech newsletter. See our Privacy Policy."],
   ]) {
     const f = fixture();
     const result = await f.request("subscribe", { ...signup, consent_version: version });
@@ -175,9 +173,10 @@ test("a honeypot probe shows whether a version is accepted without storing or se
   const f = fixture();
   const probe = { ...signup, website: "x" };
   assert.equal((await f.request("subscribe", probe)).status, 202);
+  // v4 (shown until 7 Dec 2026) lacks "I can unsubscribe at any time" and is no longer accepted.
   assert.equal(
     (await f.request("subscribe", { ...probe, consent_version: "2026-10-28-v4" })).status,
-    202,
+    400,
   );
   assert.equal(
     (await f.request("subscribe", { ...probe, consent_version: "2026-09-29-v2" })).status,

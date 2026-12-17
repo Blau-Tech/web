@@ -6,9 +6,6 @@ export const CONSENT_TEXT =
 // and its confirmation email quotes that version's wording.
 export const ACCEPTED_CONSENT = new Map([
   [CONSENT_VERSION, CONSENT_TEXT],
-  // Temporary: pages cached before v5 still send v4. Remove this entry once the
-  // website has run v5 for a few weeks.
-  ["2026-10-28-v4", "Send me the Blau Tech newsletter. See our Privacy Policy."],
 ]);
 export const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
